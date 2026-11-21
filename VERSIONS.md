@@ -156,6 +156,12 @@
 
 ## Changelog
 
+### 2026-11-22 — Unreleased
+
+**Changed:** `30-thiet-ke-master` 1.3.0 and `30-design-master-global` 1.2.0 add Atlas Cloud as an explicit opt-in image provider. Existing OpenAI, Open Design, and prompt-only defaults remain unchanged.
+
+**Added:** Standard-library Atlas Cloud helpers for text-to-image and image editing, with exactly one generation POST, GET-only bounded polling, bilingual provider references, and focused tests for schema mapping and retry safety.
+
 ### 2026-10-28 — v3.8.1
 
 **One threshold per decision, everywhere.** v3.8.0 made Gate 1 the only CPA ladder in `03`, `10` and the `21` pair; this patch removes the older pause, frequency, scaling, hook-rate and break-even rules that survived in about 40 other files. Pauses and channel cuts are proposed through rule 7 once there is enough data; frequency alone never pauses an ad set; budget steps are +20-30% at least 72h apart; break-even ROAS is 1 / contribution margin before ads. `license: MIT` added to the 20 skills that lacked it (no bump when that was the only change). No new skills. Full list: CHANGELOG.md.
