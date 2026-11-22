@@ -3,7 +3,7 @@ name: 30-thiet-ke-master
 description: "Dung khi can TAO RA anh hoac prompt anh bang AI — anh thuong hieu ca nhan, logo, key visual campaign, anh dang hang ngay, editorial, infographic, mockup web, quote graphic. Tu doc brand identity trong context roi dung prompt, gen anh hoac xuat prompt cho MidJourney, DALL-E, Imagen, Leonardo. Co che do nhan anh reference va tra ve master prompt copy-paste duoc. Kich hoat khi user nhac 'thiet ke anh', 'lam logo', 've banner', 'prompt MidJourney', 'tao key visual', 'lam anh giong anh nay', 'gen anh AI', 'doi mau thuong hieu tren anh'. Khong dung cho — viet brief giao designer lam thi dung skill 42-brief-hinh-anh; quy trinh asset ca campaign thi dung skill 41-campaign-asset-list; video avatar AI thi dung skill 24-ai-avatar-production; UI wireframe tuong tac thi dung web-prototype; animation thi dung motion-frames."
 argument-hint: "<design type + brand + format>"
 metadata:
-  version: 1.2.2
+  version: 1.3.0
   category: design
 triggers:
   - "thiet ke anh"
@@ -172,6 +172,7 @@ Load theo nhu cau (lazy):
 - `references/<type>.md` — load dung file cho type vua detect (vd `references/business-logo.md`)
 - `references/brand-identity-source.md` — load khi type bat dau bang `business-*`
 - `references/fallback-prompt-format.md` — load khi Tier Free (xem Step 5)
+- `references/atlas-cloud-provider.md` — load khi user chon `IMAGE_PROVIDER=atlas-cloud`
 - `templates/<format>.md` — load template theo format yeu cau (vd `templates/poster.md`, `templates/social-square.md`)
 
 ### Step 3 — READ brand identity
@@ -204,7 +205,10 @@ Neu thieu cho business mode → **BLOCK** + ask user upload logo + specify palet
 Detect tier theo Bash:
 
 ```bash
-if [[ -n "$OPENAI_API_KEY" ]]; then
+if [[ "${IMAGE_PROVIDER:-}" == "atlas-cloud" ]]; then
+  [[ -n "${ATLASCLOUD_API_KEY:-}" ]] || { echo "ATLASCLOUD_API_KEY is required"; exit 1; }
+  TIER="atlas-cloud"   # explicit opt-in only
+elif [[ -n "$OPENAI_API_KEY" ]]; then
   TIER="pro"   # direct gpt-image-2
 elif [[ -n "$OD_BIN" && -x "$OD_BIN" ]]; then
   TIER="enterprise"   # Open Design dispatcher
@@ -220,8 +224,11 @@ Print line: `[tier: <X>] [model: <Y>]`.
 | **Free** | Khong co API key | `docs/design/<slug>-prompt.md` voi 5 platform paste-ready (DALL-E 3, MidJourney v6, Leonardo, Imagen 3, Bing/Copilot Designer) — xem `references/fallback-prompt-format.md` |
 | **Pro** | `OPENAI_API_KEY` co san → call gpt-image-2 direct | `docs/design/<slug>.png` + `docs/design/<slug>.md` (metadata) |
 | **Enterprise** | `$OD_BIN` co va executable → dispatch qua Open Design infrastructure (existing `image-poster` infra) | `docs/design/<slug>.png` + `docs/design/<slug>.md` (metadata, ghi `gen_mode: api-dispatcher`) |
+| **Atlas Cloud** | User chon `IMAGE_PROVIDER=atlas-cloud` va co `ATLASCLOUD_API_KEY` → submit mot lan, sau do poll GET theo `references/atlas-cloud-provider.md` | `docs/design/<slug>.png` + `docs/design/<slug>.md` (metadata, ghi `gen_mode: api-atlas`) |
 
-**Type 7 web mockup** — sau khi gen hero image (neu tier Pro/Enterprise), in recommendation block:
+Atlas Cloud la paid generation: doc catalog/schema hien tai va xin user confirm truoc POST. Lenh `submit` khong duoc auto-retry; neu response khong chac chan, giu prediction context va kiem tra task history thay vi submit lai.
+
+**Type 7 web mockup** — sau khi gen hero image (neu tier Pro/Enterprise/Atlas Cloud), in recommendation block:
 
 ```
 [NEXT STEP] Hero image gen xong. De co mockup full interactive da section,
@@ -234,7 +241,7 @@ chay them 1 trong cac skill:
 ```
 
 **Type 8 quote graphic** — output 2 file:
-- `docs/design/<slug>-bg.png` — background image gen qua gpt-image-2 (KHONG co text)
+- `docs/design/<slug>-bg.png` — background image gen qua API tier da chon (KHONG co text)
 - `docs/design/<slug>.html` — HTML overlay voi text tren background (text qua HTML de tranh AI meo chu)
 
 ---
@@ -257,8 +264,8 @@ brand_identity:
   style_adjectives: [<adj>, <adj>, ...]
 format: poster | social-square | social-vertical | banner-hero | magazine | infographic | logo-variant | quote
 aspect_ratio: 1:1 | 9:16 | 16:9 | 3:4 | 4:3 | custom
-gen_mode: api-direct | api-dispatcher | fallback-prompt | hybrid
-model: gpt-image-2 | dall-e-3 | midjourney-v6 | flux | imagen-3 | manual
+gen_mode: api-direct | api-dispatcher | api-atlas | fallback-prompt | hybrid
+model: gpt-image-2 | google/nano-banana-2-lite/text-to-image | google/nano-banana-2-lite/edit | dall-e-3 | midjourney-v6 | flux | imagen-3 | manual
 output_files:
   - <path>
 created: 2026-05-20
@@ -270,13 +277,14 @@ Ten field TIENG ANH — khong dich sang tieng Viet (pha AI parsing). Body file c
 
 ---
 
-## Error handling — 8 tinh huong thuc te
+## Error handling — 9 tinh huong thuc te
 
 | Tinh huong | Xu ly |
 |------------|-------|
 | Type ambiguous (khong match keyword, khong co flag) | Ask 1 cau duy nhat voi 8 options (xem Layer 3 o Step 0) |
 | Business mode + brand identity thieu | **BLOCK** + ask user upload logo + specify palette (3 hex) + font family |
 | `OPENAI_API_KEY` invalid / quota exceeded khi goi gpt-image-2 | Fallback xuong Tier Free (prompt-only) + print error line |
+| Atlas Cloud submit timeout / connection reset / HTTP 5xx | **Khong retry POST.** Luu context, kiem tra task history, va chi poll GET neu da co prediction ID. |
 | Type 7 web mockup nhung user thuc su muon full UI multi-section | Hybrid OK: gen hero image + kem recommend `web-prototype` (hoac 4 skill kia) cho full mockup |
 | Logo gen nhung user chua co brand values | Grill 3 cau: ten brand, nganh, values (3-5 tu) — moi gen duoc logo co hon |
 | Infographic text-heavy >5 data points | **Warn**: "Text trong AI-gen image unreliable. Recommend dung Canva template cho infographic co nhieu text." Van gen neu user confirm. |
@@ -297,12 +305,14 @@ Ten field TIENG ANH — khong dich sang tieng Viet (pha AI parsing). Body file c
 - Gen >1 image per turn tru truong hop logo multi-variant
 - Save prompt ma khong gen image khi dang o Tier Pro/Enterprise — lang phi API
 - Gen image ma khong save metadata `.md` — mat context cho lan sau
+- Tu dong chon Atlas Cloud khi user khong set `IMAGE_PROVIDER=atlas-cloud` — provider nay phai opt-in
+- Retry Atlas Cloud generation POST sau response khong chac chan — co the tao duplicate paid request
 
 ---
 
 ## Self-test truoc khi gen
 
-Truoc moi lan goi gpt-image-2 hoac xuat prompt, tu hoi:
+Truoc moi lan goi provider da chon hoac xuat prompt, tu hoi:
 
 > "Output nay co align voi brand voice + identity khong? Khach hang nhin vao co nhan ra brand khong? Neu la personal brand — co phan anh dung style adjectives ma user khai khong?"
 
@@ -328,6 +338,7 @@ Neu **khong chac 2/3 cau tren** → quay lai Step 3, re-read brand identity hoac
 | Compose prompt cho 1 trong 8 types | `references/<type>.md` (vd `references/business-logo.md`) |
 | Business mode — tim brand identity source | `references/brand-identity-source.md` |
 | Tier Free — format prompt cho 5 platforms | `references/fallback-prompt-format.md` |
+| Atlas Cloud opt-in — model schema, submit-once, GET polling | `references/atlas-cloud-provider.md` |
 | Template format cu the (poster, banner, story...) | `templates/<format>.md` |
 | Example output thuc te | `examples/<example-name>.md` |
 

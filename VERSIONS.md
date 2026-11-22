@@ -37,7 +37,7 @@
 | 27-personal-brand-monetize | 1.1.0 | 2026-10-26 | strategy |
 | 28-community-building | 1.0.1 | 2026-08-10 | operations |
 | 29-xuat-khau-b2b | 1.0.1 | 2026-08-10 | strategy |
-| 30-thiet-ke-master | 1.2.2 | 2026-10-31 | design |
+| 30-thiet-ke-master | 1.3.0 | 2026-11-22 | design |
 | 31-offer-design | 1.0.1 | 2026-08-10 | strategy |
 | 32-seo-growth | 1.2.0 | 2026-10-26 | performance |
 | 33-b2b-lead-gen | 1.1.1 | 2026-08-10 | operations |
@@ -112,7 +112,7 @@
 | 27-personal-brand-monetize-global | 1.0.1 | 2026-08-10 | strategy |
 | 28-community-building-global | 1.0.1 | 2026-08-10 | operations |
 | 29-dropshipping-mastery-global | 1.0.2 | 2026-10-28 | strategy |
-| 30-design-master-global | 1.1.1 | 2026-08-10 | design |
+| 30-design-master-global | 1.2.0 | 2026-11-22 | design |
 | 31-offer-design-global | 1.0.1 | 2026-08-10 | strategy |
 | 32-seo-growth-global | 1.2.0 | 2026-10-26 | performance |
 | 33-b2b-lead-gen-global | 1.0.1 | 2026-08-10 | operations |
@@ -155,6 +155,12 @@
 | 77-kich-ban-sale-chatbot | 1.0.0 | 2026-10-31 | operations |
 
 ## Changelog
+
+### 2026-11-22 — Unreleased
+
+**Changed:** `30-thiet-ke-master` 1.3.0 and `30-design-master-global` 1.2.0 add Atlas Cloud as an explicit opt-in image provider. Existing OpenAI, Open Design, and prompt-only defaults remain unchanged.
+
+**Added:** Standard-library Atlas Cloud helpers for text-to-image and image editing, with exactly one generation POST, GET-only bounded polling, bilingual provider references, and focused tests for schema mapping and retry safety.
 
 ### 2026-10-28 — v3.8.1
 
