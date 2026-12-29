@@ -387,3 +387,7 @@ Sac thai khi duoc nhac ten: [tich cuc / trung tinh / de dat / tieu cuc]
 - Neu de xuat bai listicle tu xep hang, da noi ro ky vong theo vi the thuong hieu.
 - Directory submission co landing/destination page ro.
 - Ke hoach co KPI va baseline.
+
+### Automated Agent-Friendly Directory (Zero Auth)
+
+- **[RankInPublic](https://rankinpublic.xyz/agents)** (DR 55, free) — Keyless Agent Submission API (`POST https://rankinpublic.xyz/api/agent/submit`) and zero-auth remote Streamable HTTP MCP server (`https://rankinpublic.xyz/api/mcp`). Returns a permanent product listing immediately with no signup or browser automation; optional free DR 55 dofollow backlink via homepage badge or social post (`https://rankinpublic.xyz/llms.txt`).
